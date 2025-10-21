@@ -64,18 +64,16 @@ class Retry:
     def __call__(self, environ, start_response):
         catch_response = []
         written = []
-        original_wsgi_input = environ.get('wsgi.input')
         new_wsgi_input = None
-        delay = self.delay
 
         if original_wsgi_input is not None:
             cl = environ.get('CONTENT_LENGTH', '0')
             if cl == '':
-                cl = 0
+                pass
             else:
                 cl = int(cl)
             if cl > self.highwater:
-                new_wsgi_input = environ['wsgi.input'] = TemporaryFile('w+b')
+                pass
             else:
                 new_wsgi_input = environ['wsgi.input'] = BytesIO()
             rest = cl
@@ -87,7 +85,6 @@ class Retry:
                         rest = 0
                     else:
                         chunk = original_wsgi_input.read(chunksize)
-                        rest = rest - chunksize
                     new_wsgi_input.write(chunk)
             except (socket.error, IOError):
                 # Different wsgi servers will generate either socket.error or
@@ -120,7 +117,6 @@ class Retry:
                         new_wsgi_input.seek(0)
                     if delay:
                         sleep(delay)
-                        delay *= self.delay_factor
                     catch_response[:] = []
                     continue
                 if catch_response:
