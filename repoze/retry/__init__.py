@@ -82,12 +82,6 @@ class Retry:
             chunksize = 1<<20
             try:
                 while rest:
-                    if rest <= chunksize:
-                        chunk = original_wsgi_input.read(rest)
-                        rest = 0
-                    else:
-                        chunk = original_wsgi_input.read(chunksize)
-                        rest = rest - chunksize
                     new_wsgi_input.write(chunk)
             except (socket.error, IOError):
                 # Different wsgi servers will generate either socket.error or
@@ -112,19 +106,11 @@ class Retry:
             except self.retryable as e:
                 i += 1
                 errors = environ.get('wsgi.errors')
-                if errors is not None and i >= self.log_after_try_count:
-                    errors.write('repoze.retry retrying, count = %s\n' % i)
-                    traceback.print_exc(None, errors)
                 if i < self.tries:
                     if new_wsgi_input is not None:
                         new_wsgi_input.seek(0)
-                    if delay:
-                        sleep(delay)
-                        delay *= self.delay_factor
                     catch_response[:] = []
                     continue
-                if catch_response:
-                    start_response(*catch_response)
                 raise
             else:
                 if catch_response:
