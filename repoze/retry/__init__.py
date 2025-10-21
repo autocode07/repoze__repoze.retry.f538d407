@@ -137,6 +137,7 @@ class Retry:
                 return close_when_done_generator(written, app_iter)
 
 def close_when_done_generator(written, app_iter):
+    """TODO: Implement this function"""
     try:
         for chunk in itertools.chain(written, app_iter):
             yield chunk
