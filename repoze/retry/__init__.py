@@ -28,38 +28,6 @@ except ImportError:
         pass
 
 class Retry:
-    def __init__(self, application, tries, retryable=None, highwater=2<<20,
-                 log_after_try_count=1, delay=0, delay_factor=2):
-        """ WSGI Middlware which retries a configurable set of exception types.
-
-        o 'application' is the RHS in the WSGI "pipeline".
-
-        o 'retries' is the maximum number of times to retry a request.
-
-        o 'retryable' is a sequence of one or more exception types which,
-          if raised, indicate that the request should be retried.
-
-        o 'delay' is the delay in seconds between requests (default: no delay)
-
-        o 'delay_factor' is the exponential back-off factor (default: 2)
-
-        o 'log_after_try_count' specified after how many tries the error is
-          written to wsgi.errors
-        """
-        self.application = application
-        self.tries = tries
-
-        if retryable is None:
-            retryable = (TransientError, ConflictError, RetryException,)
-
-        if not isinstance(retryable, (list, tuple)):
-            retryable = [retryable]
-
-        self.retryable = tuple(retryable)
-        self.highwater = highwater
-        self.delay = delay
-        self.delay_factor = delay_factor
-        self.log_after_try_count = log_after_try_count
 
     def __call__(self, environ, start_response):
         catch_response = []
@@ -135,6 +103,38 @@ class Retry:
                     raise AssertionError('app must call start_response before '
                                          'returning')
                 return close_when_done_generator(written, app_iter)
+    def __init__(self, application, tries, retryable=None, highwater=2<<20,
+                 log_after_try_count=1, delay=0, delay_factor=2):
+        """ WSGI Middlware which retries a configurable set of exception types.
+
+        o 'application' is the RHS in the WSGI "pipeline".
+
+        o 'retries' is the maximum number of times to retry a request.
+
+        o 'retryable' is a sequence of one or more exception types which,
+          if raised, indicate that the request should be retried.
+
+        o 'delay' is the delay in seconds between requests (default: no delay)
+
+        o 'delay_factor' is the exponential back-off factor (default: 2)
+
+        o 'log_after_try_count' specified after how many tries the error is
+          written to wsgi.errors
+        """
+        self.application = application
+        self.tries = tries
+
+        if retryable is None:
+            retryable = (TransientError, ConflictError, RetryException,)
+
+        if not isinstance(retryable, (list, tuple)):
+            retryable = [retryable]
+
+        self.retryable = tuple(retryable)
+        self.highwater = highwater
+        self.delay = delay
+        self.delay_factor = delay_factor
+        self.log_after_try_count = log_after_try_count
 
 def close_when_done_generator(written, app_iter):
     try:
