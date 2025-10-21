@@ -80,25 +80,6 @@ class Retry:
                 new_wsgi_input = environ['wsgi.input'] = BytesIO()
             rest = cl
             chunksize = 1<<20
-            try:
-                while rest:
-                    if rest <= chunksize:
-                        chunk = original_wsgi_input.read(rest)
-                        rest = 0
-                    else:
-                        chunk = original_wsgi_input.read(chunksize)
-                        rest = rest - chunksize
-                    new_wsgi_input.write(chunk)
-            except (socket.error, IOError):
-                # Different wsgi servers will generate either socket.error or
-                # IOError if there is a problem reading POST data from browser.
-                msg = b'Not enough data in request or socket error'
-                start_response('400 Bad Request', [
-                    ('Content-Type', 'text/plain'),
-                    ('Content-Length', str(len(msg))),
-                    ]
-                )
-                return [msg]
             new_wsgi_input.seek(0)
 
         def replace_start_response(status, headers, exc_info=None):
