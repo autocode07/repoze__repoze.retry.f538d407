@@ -47,7 +47,6 @@ class Retry:
           written to wsgi.errors
         """
         self.application = application
-        self.tries = tries
 
         if retryable is None:
             retryable = (TransientError, ConflictError, RetryException,)
